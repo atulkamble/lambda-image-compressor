@@ -2,6 +2,83 @@
 
 Automatically compress JPEG photos on upload, without managing a server.
 
+## 0. Fundamentals — read before starting
+
+No prior serverless experience is required. Start with the basic lab, then build the optional web application.
+
+| Concept | Simple meaning | Role in this project |
+|---|---|---|
+| Server | Computer that runs application code | AWS manages the servers for us |
+| Serverless | Run code without provisioning or managing servers | Lambda executes only when invoked |
+| AWS Region | Geographic area containing AWS infrastructure | Use us-east-1 for all lab resources |
+| Amazon S3 | Object storage service | Stores original and compressed photos |
+| Bucket | Container for S3 objects | Two private buckets: input and output |
+| Object / key | Stored file / its unique name within a bucket | JPEG and its filename or UUID |
+| AWS Lambda | Event-driven compute service | Runs compression code |
+| Function | Deployable unit of code and configuration | image-compressor |
+| Runtime | Language execution environment | Python 3.12 |
+| Handler | Entry point invoked by Lambda | lambda_function.lambda_handler |
+| Event | Data describing what happened | S3 ObjectCreated notification with bucket and key |
+| Trigger | Configuration connecting an event source to a function | Input bucket invokes compression Lambda |
+| Execution role | IAM role assumed by Lambda | Grants access to S3 and CloudWatch |
+| IAM policy | JSON rules defining allowed actions and resources | GetObject on input; PutObject on output |
+| Resource policy | Permissions attached to a resource | Allows S3 to invoke Lambda |
+| Environment variable | Configuration supplied outside source code | OUTPUT_BUCKET |
+| Lambda layer | ZIP containing reusable dependencies | Supplies Pillow |
+| Boto3 | AWS SDK for Python | Reads and writes S3 objects |
+| Pillow | Python image processing library | Re-encodes JPEG at quality 50 |
+| Memory / timeout | Resource allocation / maximum invocation duration | 512 MB / 30 seconds |
+| CloudWatch Logs | Service for viewing application logs | Shows original and output byte counts |
+| JPEG compression | Reducing image file size, usually with some quality loss | Smaller photo without changing dimensions |
+| Asynchronous execution | Caller does not wait for processing to finish | S3 triggers Lambda in background |
+| Retry / duplicate event | An event may be delivered more than once | Same output key may be overwritten |
+
+### Web application fundamentals (advanced lab)
+
+| Component | Simple meaning | Role in this project |
+|---|---|---|
+| Frontend | Interface running in the browser | Upload, preview, size comparison and download |
+| HTML / CSS / JavaScript | Structure / styling / browser behavior | Static web files with dynamic browser interactions |
+| GitHub Pages | Static website hosting | Hosts frontend, not Python |
+| Backend | Code handling application operations | Two Lambda functions: API and compression |
+| API Gateway | Managed HTTP entry point | POST /compress invokes API Lambda |
+| HTTP / HTTPS | Web request protocol / encrypted variant | Browser communicates over HTTPS |
+| JSON | Structured text data format | API requests and responses |
+| POST / PUT / GET | HTTP methods for submitting / uploading / retrieving data | Request URL, upload JPEG, download result |
+| Presigned URL | Temporary signed permission for a specific S3 operation | Browser uploads and downloads without AWS credentials |
+| CORS | Browser rules for cross-origin requests | Allow the exact frontend origin on API and S3 |
+| Authentication | Verifying caller identity | Required before public API exposure; not implemented yet |
+| Authorization | Checking what a caller may access | IAM and scoped signed URLs; per-user controls needed for production |
+| Polling | Repeated status requests | Browser checks whether compressed object exists |
+| UUID | Random unique identifier | Separates uploaded jobs |
+| Lifecycle rule | Automatic object expiration policy | Recommended to remove temporary images |
+| HTTPS origin | Scheme, hostname and optional port | https://atulkamble.github.io (no repository path) |
+
+### Lambda configuration quick reference
+
+| Setting | Lab value | Why |
+|---|---|---|
+| Runtime | Python 3.12 | Runs Python handler and compatible Pillow wheel |
+| Architecture | x86_64 | Must match compiled Pillow dependency |
+| Memory | 512 MB | Starting allocation for small JPEGs |
+| Timeout | 30 seconds | Limits execution time |
+| Trigger | S3 ObjectCreated | Automatically processes uploads |
+| Output | Separate private S3 bucket | Avoids recursive invocation |
+| Quality | 50 | Demonstrates lossy JPEG compression; savings vary |
+
+### Remember these differences
+
+| Compare | Key difference |
+|---|---|
+| EC2 vs Lambda | Manage a virtual machine vs invoke a managed function |
+| S3 vs Lambda | Store files vs execute code |
+| IAM vs CORS | AWS authorization vs browser cross-origin policy; CORS is not authentication |
+| API Gateway vs Lambda | Receive HTTP requests vs execute business logic |
+| Basic vs advanced lab | 4 AWS services vs 5 AWS services; GitHub Pages is external hosting |
+
+**First explain:** upload → event → function → compressed output → logs. Then demonstrate the same flow from the browser. The web API remains a classroom prototype until authentication and server-side upload constraints are implemented.
+
+
 ## Web application — architecture
 
 ![Serverless web architecture](docs/architecture.svg)
