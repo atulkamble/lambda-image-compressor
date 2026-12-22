@@ -2,7 +2,39 @@
 
 Automatically compress JPEG photos on upload, without managing a server.
 
-## Architecture — 4 AWS services
+## Web application — architecture
+
+![Serverless web architecture](docs/architecture.svg)
+
+The optional web application uses **5 AWS services**: S3, Lambda (two functions), IAM, CloudWatch and API Gateway. GitHub Pages is external static hosting, not an AWS service.
+
+```mermaid
+sequenceDiagram
+ participant B as Browser / GitHub Pages
+ participant A as API Gateway
+ participant P as API Lambda
+ participant I as S3 Input
+ participant L as Compression Lambda
+ participant O as S3 Output
+ B->>A: POST upload
+ A->>P: Invoke
+ P-->>B: Presigned PUT URL and key (via API)
+ B->>I: PUT JPEG
+ I->>L: ObjectCreated
+ L->>I: GetObject
+ L->>O: PutObject
+ loop Poll until ready
+ B->>A: POST status
+ A->>P: Invoke
+ P->>O: HeadObject
+ P-->>B: Status / presigned GET URL (via API)
+ end
+ B->>O: GET compressed JPEG
+```
+
+[Web application setup and deployment](web/README.md)
+
+## Architecture — 4 AWS services (basic lab)
 
 | Service | Purpose |
 |---|---|
