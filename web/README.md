@@ -22,3 +22,19 @@ flowchart LR
 7. Delete HTTP API and API Lambda/role/log group after demo, then follow original cleanup.
 
 Demo only: endpoint is unauthenticated, so do not expose publicly or leave running. Client size limit is not server-enforced. Use authentication, quotas, server-side upload constraints and lifecycle rules before production. Progress bar shows stages, not byte-level transfer. AWS deployment has not been tested.
+
+## GitHub Pages deployment (after securing the API)
+
+![Architecture](../docs/architecture.svg)
+
+1. Copy web/index.html into docs/index.html in the main branch.
+2. Repository Settings > Pages > Deploy from a branch > main > /docs > Save.
+3. Expected URL: https://atulkamble.github.io/lambda-image-compressor/ (not verified live).
+4. Add https://atulkamble.github.io to API Gateway and both S3 CORS configurations. Origins exclude the repository path.
+5. Open the page, enter the HTTPS API endpoint and test with a small JPEG.
+6. Verify browser developer tools Network tab, output S3 object, and both Lambda log groups.
+
+Do not expose the unauthenticated API publicly. Configure authentication and enforce upload limits before connecting a public frontend. The existing UI is a local classroom demo; authentication requires additional frontend/backend work.
+
+## Teaching flow
+Explain static hosting versus dynamic compute, presigned URLs, event-driven compression, least-privilege IAM, asynchronous polling, and monitoring. Demonstrate original and output size comparison. Finish with cleanup and cost awareness.
